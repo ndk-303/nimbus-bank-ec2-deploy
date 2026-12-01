@@ -4,7 +4,7 @@ Hướng dẫn này chạy **backend Node.js và Face API** bằng image đã bu
 
 Repository này chỉ chứa cấu hình triển khai, không chứa source backend/Face API, Docker images, credentials hoặc model. Clone repository vào `/srv/nimbus` trên EC2. Các image phải được build từ repository source `nimbus-bank-android` và push lên Docker Hub trước.
 
-Image mẫu cho EC2 x86_64 là `khoadev303/nimbus-backend:v10` và `khoadev303/nimbus-face-api:v2`. Backend `v10` được build từ commit source `429ff8a307a8` bằng Dockerfile dùng Node 22.
+Image mẫu cho EC2 x86_64 là `khoadev303/nimbus-backend:v11` và `khoadev303/nimbus-face-api:v2`. Backend `v11` được build từ commit source `0af359c` bằng Dockerfile dùng Node 22.
 
 Máy 1 GB RAM + 2 GB swap chỉ phù hợp thử nghiệm tải thấp; chưa có kết quả đo chứng minh đủ bộ nhớ cho model và traffic của bạn. Theo dõi RAM, swap và tình trạng container khi chạy thực tế.
 
@@ -75,6 +75,8 @@ GOOGLE_ROUTES_API_KEY=<key-neu-dung-Google-Routes>
 PUBLIC_API_URL=https://api.example.com
 AWS_REGION=<region>
 S3_BUCKET=<bucket-test-co-versioning>
+AWS_ACCESS_KEY_ID=<iam-user-access-key-neu-khong-dung-iam-role>
+AWS_SECRET_ACCESS_KEY=<iam-user-secret-key-neu-khong-dung-iam-role>
 FACE_TEMPLATE_KEY_HEX=<64-ky-tu-hex>
 # STRIPE_SECRET_KEY=sk_test_...
 # STRIPE_WEBHOOK_SECRET=whsec_...
@@ -124,11 +126,11 @@ Trên máy build Android, đặt `APP_MODE=connected` và `ANDROID_BACKEND_URL=h
 
 Build/push tag mới từ máy phát triển, đổi hai giá trị image trong `deploy/.env.ec2`, rồi chạy lại `pull` và `up -d --no-build` như mục 4. Giữ lại tag cũ để có thể rollback bằng cách đặt lại tag và chạy hai lệnh đó. Không chạy seed hoặc migration tự động khi cập nhật image.
 
-### Nâng backend lên v10 trên EC2 đang chạy
+### Nâng backend lên v11 trên EC2 đang chạy
 
-Đăng tải image đã build bằng `docker push khoadev303/nimbus-backend:v10` từ máy build. Trên EC2, đối chiếu `backend/.env` hiện tại với `backend/.env.example`. Giữ Project ID, OTP secret, khóa mã hóa Face và các key tích hợp đang dùng. `PUBLIC_API_URL` là URL hiển thị trong tài liệu OpenAPI. Tính năng xác minh email và đặt lại mật khẩu dùng Firebase Authentication.
+Đăng tải image đã build bằng `docker push khoadev303/nimbus-backend:v11` từ máy build. Trên EC2, đối chiếu `backend/.env` hiện tại với `backend/.env.example`. Giữ Project ID, OTP secret, khóa mã hóa Face và các key tích hợp đang dùng. `PUBLIC_API_URL` là URL hiển thị trong tài liệu OpenAPI. Tính năng xác minh email và đặt lại mật khẩu dùng Firebase Authentication.
 
-Trong `deploy/.env.ec2`, đặt `NIMBUS_BACKEND_IMAGE=khoadev303/nimbus-backend:v10`. Giữ tag Face API đang dùng. Từ thư mục repo trên EC2:
+Trong `deploy/.env.ec2`, đặt `NIMBUS_BACKEND_IMAGE=khoadev303/nimbus-backend:v11`. Giữ tag Face API đang dùng. Từ thư mục repo trên EC2:
 
 ```sh
 docker compose --env-file deploy/.env.ec2 -f deploy/compose.ec2.yaml config --quiet
